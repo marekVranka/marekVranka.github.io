@@ -106,7 +106,7 @@
   ],
   "m": [],
   "hl": 0,
-  "c": 8,
+  "c": 10,
   "ab": "In a rapidly evolving Generative Artificial Intelligence (GenAI) landscape, researchers, policymakers, and publishers have to continuously redefine responsible research practices. To ensure guidance of GenAI use in research, core principles that remain stable despite technological advancement are needed. This article defines a list of principles guiding the responsible use of GenAI in research, regardless of use case and GenAI technology employed. To define this framework, we conducted an anonymised Delphi consensus procedure comprising a panel of 16 international and multidisciplinary experts…",
   "oa": true,
   "doi": "10.1007/s43681-025-00768-8",
@@ -199,8 +199,8 @@
    "multilab"
   ],
   "hl": 1,
-  "c": 14,
-  "ab": "",
+  "c": 17,
+  "ab": "Dishonest behaviours such as tax evasion impose significant societal costs. Ex ante honesty oaths-commitments to honesty before action-have been proposed as interventions to counteract dishonest behaviour, but the heterogeneity in findings across operationalizations calls their effectiveness into question. We tested 21 honesty oaths (including a baseline oath)-proposed, evaluated and selected by 44 expert researchers-and a no-oath condition in a megastudy involving 21,506 UK and US participants from Prolific.com who played an incentivized tax evasion game online. Of the 21 interventions, 10 significantly improved tax compliance by 4.5 to 8.5…",
   "oa": true,
   "doi": "10.1038/s41562-024-02009-0",
   "co": [
@@ -267,7 +267,7 @@
    "survey"
   ],
   "hl": 0,
-  "c": 9,
+  "c": 10,
   "ab": "In this research article, we provide empirical evidence for the hypothesis that there are substantial elite-public gaps in attitudes toward the military use of nuclear and chemical weapons. We designed and preregistered an original survey investigating support for nuclear and chemical strikes in a hypothetical scenario and fielded it to representative samples of British citizens and parliamentarians. Our results provide strong empirical support for the elite-public gap hypothesis, with the parliamentarians expressing a significantly stronger aversion to nuclear and chemical use than the public respondents…",
   "oa": true,
   "doi": "10.1177/20531680241276795",
@@ -290,7 +290,7 @@
    "survey"
   ],
   "hl": 0,
-  "c": 13,
+  "c": 12,
   "ab": "In this paper, we provide an empirical test for the theoretical claim that ambiguous nuclear threats create a “commitment trap” for American leaders: when deterrence fails, supposedly they are more likely to order the use of nuclear weapons to avoid domestic audience costs for backing down. We designed an original survey experiment and fielded it to a sample of 1,000 U.S. citizens. We found no evidence of a commitment trap when ambiguous nuclear threats are made. Unlike explicit threats, ambiguous ones did not generate domestic disapproval when the leader backed down…",
   "oa": true,
   "doi": "10.1017/xps.2023.8",
@@ -313,7 +313,7 @@
    "crossnational"
   ],
   "hl": 1,
-  "c": 273,
+  "c": 270,
   "ab": "Effectively reducing climate change requires marked, global behavior change. However, it is unclear which strategies are most likely to motivate people to change their climate beliefs and behaviors. Here, we tested 11 expert-crowdsourced interventions on four climate mitigation outcomes: beliefs, policy support, information sharing intention, and an effortful tree-planting behavioral task. Across 59,440 participants from 63 countries, the interventions' effectiveness was small, largely limited to nonclimate skeptics, and differed across outcomes: Beliefs were strengthened mostly by decreasing psychological distance (by 2.3%), policy support…",
   "oa": true,
   "doi": "10.1126/sciadv.adj5778",
@@ -336,7 +336,7 @@
    "meta"
   ],
   "hl": 1,
-  "c": 120,
+  "c": 115,
   "ab": "proposed 19 policy recommendations ('claims') detailing how evidence from behavioural science could contribute to efforts to reduce impacts and end the COVID-19 pandemic. Here we assess 747 pandemic-related research articles that empirically investigated those claims. We report the scale of evidence and whether evidence supports them to indicate applicability for policymaking. Two independent teams, involving 72 reviewers, found evidence for 18 of 19 claims, with both teams finding evidence supporting 16 (89%) of those 18 claims. The strongest evidence supported claims that anticipated culture, polarization and…",
   "oa": true,
   "doi": "10.1038/s41586-023-06840-9",
@@ -359,7 +359,7 @@
    "experiment"
   ],
   "hl": 0,
-  "c": 11,
+  "c": 12,
   "ab": "People are increasingly likely to obtain advice from algorithms. But what does taking advice from an algorithm (as opposed to a human) reveal to others about the advice seekers’ goals? In five studies (total N = 1927), we find that observers attribute the primary goal that an algorithm is designed to pursue in a situation to advice seekers. As a result, when explaining advice seekers’ subsequent behaviors and decisions, primarily this goal is taken into account, leaving less room for other possible motives that could account for people’s actions…",
   "oa": true,
   "doi": "10.1080/10447318.2023.2210886",
@@ -384,7 +384,7 @@
    "survey"
   ],
   "hl": 0,
-  "c": 19,
+  "c": 21,
   "ab": "Lethal autonomous weapon systems present a prominent yet controversial military innovation. While previous studies have indicated that the deployment of \"killer robots\" would face considerable public opposition, our understanding of the elasticity of these attitudes, contingent on different factors, remains limited. In this article, we aim to explore the sensitivity of public attitudes to three specific factors: concerns about the accident-prone nature of the technology, concerns about responsibility attribution for adverse outcomes, and concerns about the inherently undignified nature of automated killing…",
   "oa": true,
   "doi": "10.1080/09636412.2023.2250259",
@@ -474,7 +474,7 @@
    "survey"
   ],
   "hl": 0,
-  "c": 21,
+  "c": 20,
   "ab": "We present findings of a survey experiment on a sample of 2350 American and British citizens, in which we examined attitudes towards nuclear and chemical strikes. Our findings demonstrate that even though the public accurately judges nuclear weapons as more destructive and indiscriminate, it is still more averse to the use of chemical than nuclear weapons. Our follow up study has shown that individuals are significantly more likely to associate chemical weapons with “rogue states” and terrorists, and associate nuclear weapons with modern powers…",
   "oa": false,
   "doi": "10.1177/07388942221124515",
@@ -494,7 +494,7 @@
   ],
   "m": [],
   "hl": 0,
-  "c": 17,
+  "c": 15,
   "ab": "",
   "oa": false,
   "doi": "10.1007/s00415-022-11211-x",
@@ -588,7 +588,7 @@
    "crossnational"
   ],
   "hl": 1,
-  "c": 52,
+  "c": 48,
   "ab": "Finding communication strategies that effectively motivate social distancing continues to be a global public health priority during the COVID-19 pandemic. This cross-country, preregistered experiment (n = 25,718 from 89 countries) tested hypotheses concerning generalizable positive and negative outcomes of social distancing messages that promoted personal agency and reflective choices (i.e., an autonomy-supportive message) or were restrictive and shaming (i.e., a controlling message) compared with no message at all. Results partially supported experimental hypotheses in that the controlling message increased…",
   "oa": true,
   "doi": "10.1073/pnas.2111091119",
@@ -636,9 +636,9 @@
    "experiment"
   ],
   "hl": 0,
-  "c": 16,
-  "ab": "",
-  "oa": false,
+  "c": 17,
+  "ab": "Punishment is one of the main methods for preventing corruption. However, studies on the effect of size and probability of punishment on bribe-taking have not yielded conclusive results, possibly because studies often abstract from internal costs of wrongdoing. We introduce a punishment by a fine or termination of the task, both with varying probabilities, in a laboratory task modeling the decision to take a bribe. The punishment decreased the probability of taking higher bribes, even though the probability of taking lower bribes was unaffected. Participants took fewer bribes when the fine was larger and more probable. We did not observe any…",
+  "oa": true,
   "doi": "10.1016/j.socec.2021.101813",
   "co": [
    "Bahník"
@@ -659,7 +659,7 @@
    "survey"
   ],
   "hl": 0,
-  "c": 23,
+  "c": 22,
   "ab": "",
   "oa": false,
   "doi": "10.1037/pac0000601",
@@ -679,7 +679,7 @@
   ],
   "m": [],
   "hl": 0,
-  "c": 77,
+  "c": 85,
   "ab": "Our goal in this article is not to define concrete guidelines for study selection, but to provide the necessary theoretical foundations on which such concrete guidelines could be built. (PsycInfo Database Record (c) 2023 APA, all rights reserved).",
   "oa": true,
   "doi": "10.1037/met0000438",
@@ -702,7 +702,7 @@
    "survey"
   ],
   "hl": 0,
-  "c": 13,
+  "c": 10,
   "ab": "While many consider the threat posed by nuclear weapons to be greater than ever, the general public has largely lost interest in the issue of nuclear disarmament. To reinvigorate public support for a nuclear-weapons-free world, disarmament advocates have presented a range of arguments about the necessity of nuclear abolition. This article presents original data from a public-opinion survey of US citizens to examine the relative effectiveness of the most common pro-disarmament arguments. The study found that the least persuasive arguments had to do with the costs of maintaining a nuclear arsenal, the humanitarian…",
   "oa": false,
   "doi": "10.1080/00396338.2021.2006454",
@@ -726,7 +726,7 @@
    "multilab"
   ],
   "hl": 1,
-  "c": 157,
+  "c": 155,
   "ab": "",
   "oa": true,
   "doi": "10.1038/s41562-021-01173-x",
@@ -747,7 +747,7 @@
   ],
   "m": [],
   "hl": 0,
-  "c": 18,
+  "c": 15,
   "ab": "We conducted focus groups with participants of a laboratory experiment on cheating with the aim to describe and structure participants’ lived experience with the experiment and to compare their perceptions with experimenters’ expectations. Our results suggest that participants often perceive both control and experimental conditions differently than intended by an experimenter. For example, the participants’ decisions may be affected by feeling that they have to make a choice and do not have the opportunity to leave the experimental situation; by not believing in the anonymity of the experiment…",
   "oa": false,
   "doi": "10.1080/1350178x.2021.1936598",
@@ -791,7 +791,7 @@
    "survey"
   ],
   "hl": 1,
-  "c": 123,
+  "c": 128,
   "ab": "Pervading global narratives suggest that political polarization is increasing, yet the accuracy of such group meta-perceptions has been drawn into question. A recent US study suggests that these beliefs are inaccurate and drive polarized beliefs about out-groups. However, it also found that informing people of inaccuracies reduces those negative beliefs. In this work, we explore whether these results generalize to other countries. To achieve this, we replicate two of the original experiments with 10,207 participants across 26 countries. We focus on local group divisions, which we refer to as fault lines. We find broad generalizability for…",
   "oa": true,
   "doi": "10.1038/s41562-021-01092-x",
@@ -815,9 +815,9 @@
    "experiment"
   ],
   "hl": 0,
-  "c": 2,
-  "ab": "",
-  "oa": false,
+  "c": 3,
+  "ab": "Does the choice of an environment where cheating is possible lead to its escalation? We analyzed behavior of employees (N = 284) hired to perform a task online. In the manual reporting (MR), employees could overreport the number of hours worked. In the automatic reporting (AR), the hours were counted automatically, making cheating impossible. Two-thirds of the participants were given a chance to choose the reporting scheme, the rest were assigned to the MR directly. As the actual time spent on the task was tracked in all conditions, we were able to assess the degree of overreporting by employees in MR. Although we found that people in MR…",
+  "oa": true,
   "doi": "10.1016/j.socec.2021.101730",
   "co": [
    "Hudik",
@@ -842,9 +842,9 @@
    "survey"
   ],
   "hl": 0,
-  "c": 42,
+  "c": 39,
   "ab": "In this article, we present the results of two survey experiments on public support for nuclear, chemical, and conventional strikes. We examined how moral values of individuals interact with the approval of different kinds of strikes and with the effects of information about the ingroup and out-group fatalities. Our results show that while the public is more averse to the employment of chemical weapons than to the conduct of nuclear or conventional strikes, the overall relationship between strike approval and the individuals’ moral values does not differ across the three experimental treatments. In addition, we…",
-  "oa": false,
+  "oa": true,
   "doi": "10.1080/03050629.2020.1848825",
   "co": [
    "Smetana"
@@ -909,8 +909,8 @@
    "experiment"
   ],
   "hl": 0,
-  "c": 2,
-  "ab": "",
+  "c": 3,
+  "ab": "Euthanasia is a highly controversial topic. One of the arguments against legalisation of euthanasia is that it would lead to an attitudinal slippery slope effect; that is, a shift in attitudes toward euthanasia even toward cases which were not legalised. The present study tested a possible mechanism which may lead to such shift in two experiments. Participants judged morality of euthanasia in two hypothetical scenarios describing patients requesting euthanasia. We found that participants who first evaluated a case of a non-terminally ill patient suffering from fatigue afterward considered euthanasia for a terminally ill patient suffering…",
   "oa": true,
   "doi": "10.1007/s12144-018-0012-7",
   "co": [
@@ -953,7 +953,7 @@
    "survey"
   ],
   "hl": 0,
-  "c": 61,
+  "c": 60,
   "ab": "The relationships between subjective status and perceived legitimacy are important for understanding the extent to which people with low status are complicit in their oppression. We use novel data from 66 samples and 30 countries (N = 12,788) and find that people with higher status see the social system as more legitimate than those with lower status, but there is variation across people and countries. The association between subjective status and perceived legitimacy was never negative at any levels of eight moderator variables, although the positive association was sometimes reduced…",
   "oa": true,
   "doi": "10.1002/ejsp.2694",
@@ -1000,8 +1000,8 @@
   ],
   "hl": 0,
   "c": 11,
-  "ab": "",
-  "oa": false,
+  "ab": "The study measures how often customers are cheated in real-world transactions. In a pre-registered field study in Prague, Czech Republic, hired confederates posed as foreigners unfamiliar with local currency. While buying snacks in grocery stores (N = 259) either in the morning or in the evening, they provided cashiers with an opportunity to steal money from them by keeping more change than they were supposed to. The customers were cheated in 21% of stores, the median overcharge was 54% of the value of an average purchase, and overcharging occurred more often in the stores with on-line reviews mentioning dishonesty of employees. Although…",
+  "oa": true,
   "doi": "10.1016/j.socec.2019.101484",
   "co": [
    "Frollová",
@@ -1024,7 +1024,7 @@
    "crossnational"
   ],
   "hl": 1,
-  "c": 1046,
+  "c": 944,
   "ab": "We conducted preregistered replications of 28 classic and contemporary published findings, with protocols that were peer reviewed in advance, to examine variation in effect magnitudes across samples and settings. Each protocol was administered to approximately half of 125 samples that comprised 15,305 participants from 36 countries and territories. Using the conventional criterion of statistical significance ( p < .05), we found that 15 (54%) of the replications provided evidence of a statistically significant effect in the same direction as the original finding. With a strict significance criterion ( p < .0001), 14 (50%) of the replications…",
   "oa": true,
   "doi": "10.1177/2515245918810225",
@@ -1068,7 +1068,7 @@
    "experiment"
   ],
   "hl": 0,
-  "c": 32,
+  "c": 30,
   "ab": "Laboratory studies allow studying the predictors of bribe-taking in a controlled setting. However, presently used laboratory tasks often lack any connection to norm violation or invite participants to role-play. A new experimental task for studying the decision to take a bribe was designed in this study to overcome these problems by embedding the opportunity for bribe-taking in an unrelated task that participants perform. Using this new experimental task, we found that refraining from harming a third party by taking a bribe was associated with lower offered bribes and higher scores of the participants on the…",
   "oa": true,
   "doi": "10.3389/fpsyg.2018.01511",
@@ -1087,7 +1087,7 @@
   ],
   "m": [],
   "hl": 0,
-  "c": 117,
+  "c": 116,
   "ab": "",
   "oa": false,
   "doi": "10.1016/j.paid.2017.05.046",
@@ -1130,7 +1130,7 @@
    "multilab"
   ],
   "hl": 0,
-  "c": 84,
+  "c": 82,
   "ab": "Finkel, Rusbult, Kumashiro, and Hannon (2002, Study 1) demonstrated a causal link between subjective commitment to a relationship and how people responded to hypothetical betrayals of that relationship. Participants primed to think about their commitment to their partner (high commitment) reacted to the betrayals with reduced exit and neglect responses relative to those primed to think about their independence from their partner (low commitment). The priming manipulation did not affect constructive voice and loyalty responses. Although other studies have demonstrated a correlation between subjective commitment…",
   "oa": true,
   "doi": "10.1177/1745691616664694",
@@ -1154,7 +1154,7 @@
    "experiment"
   ],
   "hl": 0,
-  "c": 6,
+  "c": 5,
   "ab": "Previous choice blindness studies showed that people sometimes fail to notice when their choice is changed. Subsequently, they are willing to provide reasons for the manipulated choice which is the opposite of the one they made just seconds ago. In the present study, participants first made binary judgments about the wrongness of described behaviors and then were shown an opposite answer during a second reading of some of the descriptions…",
   "oa": false,
   "doi": "10.1027/1618-3169/a000325",
@@ -1192,7 +1192,7 @@
   ],
   "m": [],
   "hl": 0,
-  "c": 17,
+  "c": 16,
   "ab": "OPINION article Front. Psychol., 18 March 2015Sec. Personality and Social Psychology https://doi.org/10.3389/fpsyg.2015.00302",
   "oa": true,
   "doi": "10.3389/fpsyg.2015.00302",
@@ -1235,7 +1235,7 @@
    "multilab"
   ],
   "hl": 0,
-  "c": 230,
+  "c": 223,
   "ab": "Trying to remember something now typically improves your ability to remember it later. However, after watching a video of a simulated bank robbery, participants who verbally described the robber were 25% worse at identifying the robber in a lineup than were participants who instead listed U.S. states and capitals-this has been termed the \"verbal overshadowing\" effect (Schooler & Engstler-Schooler, 1990). More recent studies suggested that this effect might be substantially smaller than first reported. Given uncertainty about the effect size, the influence of this finding in the memory literature, and its…",
   "oa": true,
   "doi": "10.1177/1745691614545653",
@@ -1259,7 +1259,7 @@
    "crossnational"
   ],
   "hl": 1,
-  "c": 1278,
+  "c": 1208,
   "ab": "Although replication is a central tenet of science, direct replications are rare in psychology. This research tested variation in the replicability of 13 classic and contemporary effects across 36 independent samples totaling 6,344 participants. In the aggregate, 10 effects replicated consistently. One effect – imagined contact reducing prejudice – showed weak support for replicability. And two effects – flag priming influencing conservatism and currency priming influencing system justification – did not replicate. We compared whether the conditions such as lab versus online or US versus international sample…",
   "oa": true,
   "doi": "10.1027/1864-9335/a000178",
