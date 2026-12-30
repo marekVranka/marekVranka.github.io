@@ -3,7 +3,7 @@
 Refresh citation counts, abstracts and open-access flags from OpenAlex.
 
 Reads  publications.json
-Writes publications.json  (only the fields: c, ab, oa) and meta.json
+Writes publications.json  (only the fields: c, cy, ab, oa, pdf) and meta.json
 
 Curated fields (title, authors, topics, methods, journal) are NEVER touched --
 you own those; OpenAlex only supplies the numbers.
@@ -51,7 +51,7 @@ def reconstruct(inv, limit=650):
 def fetch_works():
     """All works for the ORCID, paged."""
     out, cursor = {}, "*"
-    fields = "doi,title,publication_year,cited_by_count,open_access,abstract_inverted_index,primary_location"
+    fields = "doi,title,publication_year,cited_by_count,counts_by_year,open_access,best_oa_location,abstract_inverted_index,primary_location"
     while cursor:
         url = ("https://api.openalex.org/works?"
                + urllib.parse.urlencode({
@@ -74,6 +74,12 @@ def fetch_works():
                 "c": w.get("cited_by_count") or 0,
                 "ab": reconstruct(w.get("abstract_inverted_index")),
                 "oa": bool((w.get("open_access") or {}).get("is_oa")),
+                # address of the free version (PDF if there is one, otherwise its page)
+                "pdf": ((w.get("best_oa_location") or {}).get("pdf_url")
+                        or (w.get("open_access") or {}).get("oa_url") or ""),
+                # citations received in each calendar year (for the chart on the Research tab)
+                "cy": {str(r["year"]): r["cited_by_count"]
+                       for r in (w.get("counts_by_year") or []) if r.get("cited_by_count")},
             }
         cursor = (j.get("meta") or {}).get("next_cursor")
         if not j.get("results"):
@@ -100,6 +106,8 @@ def main():
             changed += 1
         p["c"] = w["c"]
         p["oa"] = w["oa"]
+        p["pdf"] = w["pdf"]
+        p["cy"] = w["cy"]
         if w["ab"] and not p.get("ab"):      # don't overwrite a hand-edited abstract
             p["ab"] = w["ab"]
 

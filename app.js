@@ -1,178 +1,203 @@
 /* ---------------- state + helpers ---------------- */
-const S={q:"",topics:new Set(),methods:new Set(),years:new Set(),cos:new Set(),journal:"",oa:false,group:false,sort:"new"};
+const S={q:"",topic:"",method:"",year:"",co:"",journal:"",oa:false,sort:"new"};
 const $=id=>document.getElementById(id);
-const MAROON="#8c1933", GOLD="#c2953b", NAVY="#00102e", GRAY="#8b9199";
+const MAROON="#8c1933", GOLD="#b8860b", NAVY="#00102e", GRAY="#54595f";
+const SANS=getComputedStyle(document.documentElement).getPropertyValue('--sans').trim();
 
-function go(p){
+function go(p,keep){
  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id===p));
  document.querySelectorAll('nav.main button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
- window.scrollTo({top:0,behavior:'smooth'});
- if(p==='research')setTimeout(()=>{try{drawCharts()}catch(e){}},50);
+ if(!keep){history.replaceState(null,'',p==='home'?location.pathname:'#'+p);window.scrollTo(0,0);}
+ if(p==='research')drawYearChart();
 }
 document.querySelectorAll('nav.main button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+/* The address opens a tab (#japan) or a single paper (#paper/10.1002/ejsp.70074). */
+function fromHash(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith('paper/')){const p=PUBS.find(x=>key(x)===h.slice(6));if(p)openPaper(p.id);return;}
+ const el=h&&$(h);if(el&&el.classList.contains('page'))go(h);
+}
+window.addEventListener('hashchange',fromHash);
 
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1500);}
-function bold(a){return a.replace(/Vranka, M\. A\./g,'<b>Vranka, M. A.</b>').replace(/Vranka, M\./g,'<b>Vranka, M.</b>');}
-function apa(p){return p.a.replace(/…/g,'').replace(/\s+/g,' ').trim()+" ("+p.y+"). "+p.t2+". "+p.j+"."+(p.doi?" https://doi.org/"+p.doi:"");}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800);}
+function copy(text,msg){navigator.clipboard.writeText(text).then(()=>toast(msg),()=>toast('Copying did not work in this browser'));}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function bold(a){return esc(a).replace(/Vranka, M\.( A\.)?/g,'<b>$&</b>');}
+/* address of a paper on this page: its DOI, or the title for the few papers without one */
+function key(p){return p.doi?p.doi.toLowerCase():p.t2.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60);}
 
-/* ---------------- modals ---------------- */
-function closeOv(id){$(id).classList.remove('on');}
-document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on')}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'))});
-function openCV(){$('cvFrame').src="CV_Vranka.pdf";$('ovCV').classList.add('on');}
+/* ---------------- citations ---------------- */
+/* The authors of large projects are shortened with "…" in the data. The shortened form has to stay visible in the
+   copied citation, otherwise it would look like the complete list of authors. */
+function apa(p){return p.a.replace(/\s+/g,' ').trim()+" ("+p.y+"). "+p.t2+(/[?!]$/.test(p.t2)?"":".")+" "+p.j+"."+(p.doi?" https://doi.org/"+p.doi:"");}
+function authors(p){
+ const cut=p.a.indexOf('…'), s=(cut<0?p.a:p.a.slice(0,cut)).replace(/&/g,',');
+ const names=[...s.matchAll(/([^,]+),\s*((?:\p{Lu}\p{Ll}?\.?[\s-]*)+)(?=,|$)/gu)].map(m=>m[1].trim()+', '+m[2].trim());
+ return {names,cut:cut>=0};
+}
+function bibKey(p){
+ const plain=s=>s.normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase();
+ const w=p.t2.split(/\s+/).map(plain).find(x=>x.length>3&&!/^(this|that|with|from|what|when|does)$/.test(x))||'';
+ return plain(p.a.split(',')[0])+p.y+w;
+}
+function bib(p){
+ const t=s=>s.replace(/([&%#_$])/g,'\\$1'), a=authors(p);
+ return '@article{'+bibKey(p)+',\n  author  = {'+a.names.join(' and ')+(a.cut?' and others':'')+'},\n  title   = {{'+t(p.t2)+'}},\n  journal = {'+t(p.j)+'},\n  year    = {'+p.y+'}'
+  +(p.doi?',\n  doi     = {'+p.doi+'}':'')+'\n}';
+}
+function exportBib(){
+ const r=sorted(filtered());if(!r.length)return;
+ const seen={}, txt=r.map(p=>{let b=bib(p);const k=bibKey(p);seen[k]=(seen[k]||0)+1;
+  return seen[k]>1?b.replace(k,k+String.fromCharCode(96+seen[k])):b;}).join('\n\n')+'\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+ a.download='vranka-papers.bib';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+
+/* ---------------- related papers ---------------- */
+/* Shared rare words of the title count most, then shared topics, co-authors and methods. */
+const STOP=new Set('about above after against among another based been between both could does effect effects evidence experiment experimental experiments from have into more most new other over same some study than that their them these they this through under using what when where which with within without'.split(' '));
+const words=p=>new Set((p.t2.toLowerCase().match(/\p{L}{4,}/gu)||[]).filter(w=>!STOP.has(w)).map(w=>w.replace(/(ing|ty|s)$/,'')));
+const W=new Map(PUBS.map(p=>[p.id,words(p)])), DF={};
+W.forEach(ws=>ws.forEach(w=>DF[w]=(DF[w]||0)+1));
+function related(p){
+ const n=(a,b)=>a.filter(x=>b.includes(x)).length;
+ return PUBS.filter(q=>q!==p).map(q=>{
+  let s=2*n(p.t,q.t)+Math.min(2,n(p.co,q.co))*0.7+0.3*n(p.m,q.m);
+  W.get(p.id).forEach(w=>{if(W.get(q.id).has(w))s+=3/Math.sqrt(DF[w]);});
+  return [s,q];
+ }).filter(x=>x[0]>=2.5).sort((a,b)=>b[0]-a[0]||b[1].y-a[1].y).slice(0,4).map(x=>x[1]);
+}
 
 /* ---------------- publication list ---------------- */
 function card(p){
- const tags=p.t.map(x=>'<span class="tag t">'+TOPICS[x]+'</span>').join('')
-   +p.m.map(x=>'<span class="tag m">'+METHODS[x]+'</span>').join('');
- const star=p.hl?'<span class="tag star">★ Featured venue</span>':'';
- const oa=p.oa?'<span class="tag oa">Open access</span>':'';
- const cb=(p.c!=null)?'<span class="cbadge">'+p.c+' cite'+(p.c===1?'':'s')+'</span>':'';
- const car=p.ab?'<span class="caret">▶</span>':'';
- const doi=p.doi?'<a href="https://doi.org/'+p.doi+'" target="_blank" rel="noopener">DOI ↗</a>':'';
- const sch='<a href="https://scholar.google.com/scholar?q='+encodeURIComponent(p.t2)+'" target="_blank" rel="noopener">Scholar ↗</a>';
- return '<div class="pub'+(p.hl?' hl':'')+'" data-id="'+p.id+'">'
-  +'<div class="pub-top"><span class="pub-y">'+p.y+'</span>'+cb+'</div>'
-  +'<h3 onclick="toggleAbs('+p.id+')">'+car+p.t2+'</h3>'
-  +'<div class="pub-a">'+bold(p.a)+'</div><div class="pub-j">'+p.j+'</div>'
-  +'<div class="tags">'+star+oa+tags+'</div>'
-  +'<div class="acts">'+(p.ab?'<button onclick="toggleAbs('+p.id+')">Abstract</button>':'')
-  +doi+'<button onclick="cite('+p.id+')">Cite</button>'
-  +'<button onclick="copyLink('+p.id+')">Copy link</button>'+sch+'</div>'
-  +(p.ab?'<div class="abs">'+p.ab+'</div>':'')+'</div>';
+ const b=(what,label)=>'<button class="link" onclick="show('+p.id+',\''+what+'\')">'+label+'</button>';
+ const a=(u,label)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+label+'</a>';
+ return '<div class="pub" data-id="'+p.id+'">'
+  +'<h3 onclick="show('+p.id+',\'ab\')">'+esc(p.t2)+'</h3>'
+  +'<div class="pub-a">'+bold(p.a)+' ('+p.y+')</div>'
+  +'<div class="pub-j"><em>'+esc(p.j)+'</em>'+(p.c?', cited '+p.c+(p.c===1?' time':' times'):'')+'</div>'
+  +'<div class="acts">'+(p.ab?b('ab','Abstract'):'')+(p.pdf?a(p.pdf,'Free version'):'')+(p.doi?a('https://doi.org/'+p.doi,'Journal'):'')
+  +b('bib','Cite')+b('rel','Related papers')+'<button class="link" onclick="copyLink('+p.id+')">Copy link</button></div>'
+  +'<div class="extra" hidden></div></div>';
 }
-function toggleAbs(id){const el=document.querySelector('.pub[data-id="'+id+'"]');if(el)el.classList.toggle('open');}
-function cite(id){const p=PUBS.find(x=>x.id===id);navigator.clipboard.writeText(apa(p)).then(()=>toast('Citation copied'));}
-function copyLink(id){const p=PUBS.find(x=>x.id===id);navigator.clipboard.writeText(p.doi?'https://doi.org/'+p.doi:location.href).then(()=>toast('Link copied'));}
-function openPaper(id){go('research');setTimeout(()=>{const el=document.querySelector('.pub[data-id="'+id+'"]');
- if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'center'});el.style.borderColor=MAROON;}},260);}
+function show(id,what){
+ const p=PUBS.find(x=>x.id===id), el=document.querySelector('.pub[data-id="'+id+'"] .extra');
+ if(!el||(what==='ab'&&!p.ab))return;
+ if(!el.hidden&&el.dataset.w===what){el.hidden=true;return;}
+ el.dataset.w=what;el.hidden=false;
+ if(what==='ab')el.textContent=p.ab;
+ else if(what==='bib')el.innerHTML='<p>'+esc(apa(p))+' <button class="link" onclick="copy(apa(PUBS['+id+']),\'Citation copied\')">Copy</button></p>'
+  +'<pre>'+esc(bib(p))+'</pre><button class="link" onclick="copy(bib(PUBS['+id+']),\'BibTeX copied\')">Copy BibTeX</button>';
+ else{const r=related(p);el.innerHTML=r.length?'<ul>'+r.map(q=>'<li><button class="link" style="text-align:left" onclick="openPaper('+q.id+')">'+esc(q.t2)+'</button> ('+q.y+')</li>').join('')+'</ul>':'Nothing close enough in the list.';}
+}
+function copyLink(id){const p=PUBS[id];copy(location.origin+location.pathname+'#paper/'+key(p),'Link copied');}
+function openPaper(id){
+ const p=PUBS[id];
+ if(!filtered().includes(p))clearAll();
+ go('research',true);history.replaceState(null,'','#paper/'+key(p));
+ document.querySelectorAll('.pub.mark').forEach(e=>e.classList.remove('mark'));
+ const el=document.querySelector('.pub[data-id="'+id+'"]');el.classList.add('mark');
+ if(p.ab&&el.querySelector('.extra').hidden)show(id,'ab');
+ el.scrollIntoView({block:'center'});
+}
 
 function filtered(){
+ const q=S.q.split(/\s+/).filter(Boolean);
  return PUBS.filter(p=>{
-  if(S.topics.size&&!p.t.some(t=>S.topics.has(t)))return false;
-  if(S.methods.size&&!p.m.some(m=>S.methods.has(m)))return false;
-  if(S.years.size&&!S.years.has(p.y))return false;
-  if(S.cos.size&&!(p.co||[]).some(c=>S.cos.has(c)))return false;
+  if(S.topic&&!p.t.includes(S.topic))return false;
+  if(S.method&&!p.m.includes(S.method))return false;
+  if(S.year&&p.y!==+S.year)return false;
+  if(S.co&&!p.co.includes(S.co))return false;
   if(S.journal&&p.j!==S.journal)return false;
-  if(S.oa&&!p.oa)return false;
-  if(S.q){const s=(p.t2+' '+p.a+' '+p.j).toLowerCase();if(!s.includes(S.q))return false;}
+  if(S.oa&&!p.pdf)return false;
+  if(q.length){const s=(p.t2+' '+p.a+' '+p.j+' '+(p.ab||'')).toLowerCase();if(!q.every(w=>s.includes(w)))return false;}
   return true;
  });
 }
+function sorted(r){return r.sort((a,b)=>S.sort==='cited'?((b.c||0)-(a.c||0)):(S.sort==='new'?b.y-a.y:a.y-b.y));}
 function render(){
- const r=filtered();
- r.sort((a,b)=>S.sort==='cited'?((b.c||0)-(a.c||0)):(S.sort==='new'?b.y-a.y:a.y-b.y));
- $('n').textContent=r.length;
- const active=S.topics.size||S.methods.size||S.years.size||S.cos.size||S.journal||S.oa||S.q;
- $('clr').style.display=active?'inline':'none';
- let out;
- if(S.group&&S.sort!=='cited'){
-  const by={};r.forEach(p=>{(by[p.y]=by[p.y]||[]).push(p)});
-  const ys=Object.keys(by).map(Number).sort((a,b)=>S.sort==='old'?a-b:b-a);
-  out=ys.map(y=>'<div class="yhead">'+y+' <span>· '+by[y].length+'</span></div>'+by[y].map(card).join('')).join('');
- } else out=r.map(card).join('');
- $('papers').innerHTML=r.length?out:'<p style="color:var(--gray);padding:20px 0">No publications match these filters.</p>';
+ const r=sorted(filtered());
+ $('n').textContent=r.length;$('nl').textContent=r.length===1?'paper':'papers';
+ $('clr').style.display=r.length<PUBS.length?'inline':'none';
+ let y=null;
+ $('papers').innerHTML=r.map(p=>{
+  const head=S.sort!=='cited'&&p.y!==y?'<h2 class="yhead">'+p.y+'</h2>':'';y=p.y;return head+card(p);
+ }).join('')||'<p style="padding-top:20px">No paper matches this.</p>';
 }
+const FILTERS={fTopic:'topic',fMethod:'method',fYear:'year',fCo:'co',fJournal:'journal'};
 function clearAll(){
- S.q="";S.topics.clear();S.methods.clear();S.years.clear();S.cos.clear();S.journal="";S.oa=false;S.group=false;
- $('q').value="";$('fJournal').value="";$('tOA').checked=false;$('tGroup').checked=false;
- document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));render();
+ S.q="";$('q').value="";S.oa=false;$('tOA').checked=false;
+ Object.entries(FILTERS).forEach(([id,k])=>{S[k]="";$(id).value="";});render();
 }
 
-/* build chips */
-function chip(txt,cls,onclick){const b=document.createElement('button');b.className='chip';b.textContent=txt;
- b.onclick=()=>{b.classList.toggle('on');if(cls)b.classList.toggle(cls,b.classList.contains('on'));onclick(b);};return b;}
-Object.entries(TOPICS).forEach(([k,v])=>$('fTopic').appendChild(chip(v,null,b=>{tog(S.topics,k);render();})));
-Object.entries(METHODS).forEach(([k,v])=>$('fMethod').appendChild(chip(v,'m',b=>{tog(S.methods,k);render();})));
-[...new Set(PUBS.map(p=>p.y))].sort((a,b)=>b-a).forEach(y=>$('fYear').appendChild(chip(y,'y',b=>{tog(S.years,y);render();})));
-document.querySelectorAll('#fCo .chip').forEach(b=>{b.onclick=()=>{b.classList.toggle('on');b.classList.toggle('co',b.classList.contains('on'));tog(S.cos,b.textContent);render();};});
-function tog(set,k){set.has(k)?set.delete(k):set.add(k);}
-$('q').oninput=e=>{S.q=e.target.value.toLowerCase();render();};
-$('fJournal').onchange=e=>{S.journal=e.target.value;render();};
+/* filters: every choice says how many papers it has */
+function options(id,first,values,label,order){
+ const c={};values.forEach(v=>c[v]=(c[v]||0)+1);
+ $(id).innerHTML='<option value="">'+first+'</option>'+Object.keys(c).sort(order||((a,b)=>c[b]-c[a]||(a<b?-1:1)))
+  .map(v=>'<option value="'+esc(v)+'">'+esc(label?label[v]:v)+' ('+c[v]+')</option>').join('');
+ $(id).onchange=e=>{S[FILTERS[id]]=e.target.value;render();};
+}
+options('fTopic','All topics',PUBS.flatMap(p=>p.t),TOPICS);
+options('fMethod','All methods',PUBS.flatMap(p=>p.m),METHODS);
+options('fYear','All years',PUBS.map(p=>p.y),null,(a,b)=>b-a);
+options('fCo','All co-authors',PUBS.flatMap(p=>p.co));
+options('fJournal','All journals',PUBS.map(p=>p.j));
+$('q').oninput=e=>{S.q=e.target.value.toLowerCase().trim();render();};
 $('sort').onchange=e=>{S.sort=e.target.value;render();};
 $('tOA').onchange=e=>{S.oa=e.target.checked;render();};
-$('tGroup').onchange=e=>{S.group=e.target.checked;render();};
-
-/* most cited */
-(function(){
- const t=PUBS.filter(p=>p.c!=null).sort((a,b)=>b.c-a.c).slice(0,5);
- $('topCited').innerHTML=t.map(p=>'<div class="topc" onclick="openPaper('+p.id+')"><div class="topc-n">'+p.c+'</div>'
-  +'<div class="topc-t">'+p.t2+' <span class="topc-j">· '+p.j+', '+p.y+'</span></div></div>').join('');
-})();
 
 /* ---------------- canvas helpers ---------------- */
 function hidpi(cv,w,h){const d=window.devicePixelRatio||1;cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';
  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return x;}
 
 /* ---------------- charts ---------------- */
+/* Bars: papers published in each year. Line: citations received in each year (OpenAlex counts_by_year,
+   field "cy"), not the citations of the papers published that year. The current year is partial: dashed. */
+function niceMax(v){if(v<=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v)));
+ for(const m of [1,2,2.5,5,10])if(m*e>=v)return m*e;return 10*e;}
 function drawYearChart(){
- const cv=$('chYear');if(!cv)return;
- const W=cv.parentElement.clientWidth-32, H=150, x=hidpi(cv,W,H);
- const ys={};PUBS.forEach(p=>{ys[p.y]=ys[p.y]||{n:0,c:0};ys[p.y].n++;ys[p.y].c+=(p.c||0);});
- const years=Object.keys(ys).map(Number).sort((a,b)=>a-b);
- if(!years.length)return;
- const maxN=Math.max(...years.map(y=>ys[y].n)), maxC=Math.max(...years.map(y=>ys[y].c));
- const pad={l:26,r:30,t:12,b:22}, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
- const bw=Math.max(6,iw/years.length*0.62);
- x.clearRect(0,0,W,H);
- // gridlines
- x.strokeStyle="#eef0f4";x.lineWidth=1;
- for(let i=0;i<=3;i++){const yy=pad.t+ih*i/3;x.beginPath();x.moveTo(pad.l,yy);x.lineTo(W-pad.r,yy);x.stroke();}
- // bars = papers
- years.forEach((y,i)=>{
-  const cx=pad.l+iw*(i+0.5)/years.length, h=ih*ys[y].n/maxN;
-  x.fillStyle="rgba(140,25,51,.78)";
-  x.beginPath();x.roundRect(cx-bw/2,pad.t+ih-h,bw,h,[3,3,0,0]);x.fill();
- });
- // line = citations
- x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();
- years.forEach((y,i)=>{const cx=pad.l+iw*(i+0.5)/years.length, cy=pad.t+ih-(maxC?ih*ys[y].c/maxC:0);
-  i?x.lineTo(cx,cy):x.moveTo(cx,cy);});
- x.stroke();
- years.forEach((y,i)=>{const cx=pad.l+iw*(i+0.5)/years.length, cy=pad.t+ih-(maxC?ih*ys[y].c/maxC:0);
-  x.fillStyle=GOLD;x.beginPath();x.arc(cx,cy,2.6,0,7);x.fill();});
- // labels
- x.fillStyle=GRAY;x.font="10px Roboto,sans-serif";x.textAlign="center";
- years.forEach((y,i)=>{if(years.length>12&&i%2)return;
-  x.fillText(String(y).slice(2),pad.l+iw*(i+0.5)/years.length,H-7);});
- x.textAlign="left";x.fillStyle=MAROON;x.fillText("papers",pad.l-22,pad.t-2);
- x.textAlign="right";x.fillStyle=GOLD;x.fillText("citations",W-pad.r+26,pad.t-2);
+ const cv=$('chYear');if(!cv||!cv.parentElement.clientWidth)return;
+ const W=cv.parentElement.clientWidth-48, H=180, x=hidpi(cv,W,H);
+ const now=new Date().getFullYear(), N={}, C={};
+ PUBS.forEach(p=>{N[p.y]=(N[p.y]||0)+1;Object.entries(p.cy||{}).forEach(([y,c])=>{C[y]=(C[y]||0)+c;});});
+ const hasC=Object.keys(C).length>0;
+ const all=Object.keys(N).concat(Object.keys(C)).map(Number).filter(y=>y<=now);
+ if(!all.length)return;
+ const y0=Math.min(...Object.keys(N).map(Number)), y1=Math.max(now,...Object.keys(N).map(Number).filter(y=>y<=now));
+ const years=[];for(let y=y0;y<=y1;y++)years.push(y);
+ const mN=Math.max(2,Math.ceil(Math.max(...years.map(y=>N[y]||0))/2)*2), mC=niceMax(Math.max(1,...years.map(y=>C[y]||0)));
+ const pad={l:32,r:hasC?46:12,t:26,b:24}, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+ const step=iw/years.length, bw=Math.max(5,step*0.58), X=i=>pad.l+step*(i+0.5);
+ const YN=v=>pad.t+ih-ih*v/mN, YC=v=>pad.t+ih-ih*v/mC;
+ x.clearRect(0,0,W,H);x.font="12px "+SANS;
+ // gridlines with values: papers on the left, citations on the right
+ for(let i=0;i<=2;i++){const yy=pad.t+ih*i/2;
+  x.strokeStyle="#eef0f4";x.lineWidth=1;x.beginPath();x.moveTo(pad.l,yy);x.lineTo(W-pad.r,yy);x.stroke();
+  x.fillStyle=MAROON;x.textAlign="right";x.fillText(String(Math.round(mN*(2-i)/2)),pad.l-5,yy+3);
+  if(hasC){x.fillStyle=GOLD;x.textAlign="left";x.fillText(String(Math.round(mC*(2-i)/2)),W-pad.r+5,yy+3);}}
+ // bars = papers published
+ years.forEach((y,i)=>{const n=N[y]||0;if(!n)return;
+  x.fillStyle=MAROON;x.fillRect(X(i)-bw/2,YN(n),bw,ih*n/mN);});
+ // line = citations received
+ if(hasC){
+  const pts=years.map((y,i)=>[X(i),YC(C[y]||0),y]).filter(p=>p[2]>=Math.max(y0,Math.min(...Object.keys(C).map(Number))));
+  x.strokeStyle=GOLD;x.lineWidth=2;
+  pts.forEach((p,i)=>{if(!i)return;const q=pts[i-1];x.setLineDash(p[2]===now?[4,3]:[]);
+   x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(p[0],p[1]);x.stroke();});
+  x.setLineDash([]);
+  pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],2.8,0,7);
+   if(p[2]===now){x.fillStyle="#fff";x.fill();x.stroke();}else{x.fillStyle=GOLD;x.fill();}});
+ }
+ // year labels
+ x.fillStyle=GRAY;x.textAlign="center";const every=Math.ceil(years.length*44/iw);
+ years.forEach((y,i)=>{if((years.length-1-i)%every)return;x.fillText(String(y),X(i),H-6);});
+ // axis names
+ x.textAlign="left";x.fillStyle=MAROON;x.fillText("papers published",0,pad.t-13);
+ if(hasC){x.textAlign="right";x.fillStyle=GOLD;x.fillText("citations received"+(C[now]?" ("+now+" so far)":""),W,pad.t-13);}
+ // hover: native tooltip with the year's numbers
+ cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-pad.l)/step),y=years[i];
+  cv.title=y?y+": "+(N[y]||0)+" paper"+((N[y]||0)===1?"":"s")+(hasC?", "+(C[y]||0)+" citations"+(y===now?" so far":""):""):"";};
 }
-function drawTopicChart(){
- const cv=$('chTopic');if(!cv)return;
- const W=cv.parentElement.clientWidth-32, H=150, x=hidpi(cv,W,H);
- const cnt={};PUBS.forEach(p=>p.t.forEach(t=>cnt[t]=(cnt[t]||0)+1));
- const items=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
- const total=items.reduce((s,i)=>s+i[1],0);
- x.clearRect(0,0,W,H);
- const cx=64, cy=H/2, R=52, r0=30;
- let a0=-Math.PI/2;
- items.forEach(([k,v])=>{
-  const a1=a0+Math.PI*2*v/total;
-  x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,a0,a1);x.closePath();
-  x.fillStyle=COLORS[k]||GRAY;x.fill();
-  a0=a1;
- });
- x.globalCompositeOperation="destination-out";
- x.beginPath();x.arc(cx,cy,r0,0,7);x.fill();
- x.globalCompositeOperation="source-over";
- x.fillStyle=NAVY;x.font="600 15px 'Roboto Slab',serif";x.textAlign="center";x.textBaseline="middle";
- x.fillText(String(PUBS.length),cx,cy-4);
- x.font="8.5px Roboto,sans-serif";x.fillStyle=GRAY;x.fillText("papers",cx,cy+9);
- // legend
- x.textAlign="left";x.textBaseline="alphabetic";x.font="10.5px Roboto,sans-serif";
- let ly=16;
- items.forEach(([k,v])=>{
-  if(ly>H-4)return;
-  x.fillStyle=COLORS[k]||GRAY;x.beginPath();x.arc(130,ly-3,3.6,0,7);x.fill();
-  x.fillStyle="#54595f";
-  const label=(TOPICS[k]||k);
-  x.fillText(label.length>24?label.slice(0,23)+'…':label,139,ly);
-  x.fillStyle=GRAY;x.textAlign="right";x.fillText(v,W-4,ly);x.textAlign="left";
-  ly+=16;
- });
-}
-
 /* ---------------- co-author network ---------------- */
 let VIZ={mode:'network',nodes:[],links:[],drag:null,zoom:1,raf:null,hover:null,sizeBy:'papers',minPapers:2};
 function buildNetwork(){
@@ -238,30 +263,29 @@ function drawNetwork(){
   x.beginPath();x.moveTo(me.x,me.y);x.lineTo(n.x,n.y);x.stroke();});
  // nodes
  VIZ.nodes.forEach((n,i)=>{
-  const act=S.cos.has(n.id);
+  const act=S.co===n.id;
   x.beginPath();x.arc(n.x,n.y,n.r,0,7);
-  if(n.me){const g=x.createLinearGradient(n.x-n.r,n.y-n.r,n.x+n.r,n.y+n.r);
-   g.addColorStop(0,MAROON);g.addColorStop(1,"#b8324f");x.fillStyle=g;}
+  if(n.me)x.fillStyle=MAROON;
   else x.fillStyle=act?MAROON:(COLORS[n.topic]||"#7d858f");
   x.globalAlpha=(VIZ.hover!=null&&VIZ.hover!==i&&!n.me)?0.35:1;
   x.fill();
   if(act||VIZ.hover===i){x.strokeStyle=NAVY;x.lineWidth=2;x.stroke();}
   x.globalAlpha=1;
   // label
-  if(n.me){x.fillStyle="#fff";x.font="600 11px Roboto,sans-serif";x.textAlign="center";x.textBaseline="middle";
-   x.fillText("ME",n.x,n.y);}
+  if(n.me){x.fillStyle="#fff";x.font="600 13px "+SANS;x.textAlign="center";x.textBaseline="middle";
+   x.fillText("me",n.x,n.y);}
   else if(n.n>=2||VIZ.hover===i){
-   x.fillStyle=NAVY;x.font=(VIZ.hover===i?"600 ":"")+"10.5px Roboto,sans-serif";
+   x.fillStyle=NAVY;x.font=(VIZ.hover===i?"600 ":"")+"13px "+SANS;
    x.textAlign="center";x.textBaseline="top";
    x.fillText(n.label,n.x,n.y+n.r+3);
-   if(VIZ.hover===i){x.fillStyle=GRAY;x.font="9.5px Roboto,sans-serif";
-    x.fillText(n.n+" paper"+(n.n===1?"":"s")+" · "+n.c+" cites",n.x,n.y+n.r+16);}
+   if(VIZ.hover===i){x.fillStyle=GRAY;x.font="12px "+SANS;
+    x.fillText(n.n+" paper"+(n.n===1?"":"s")+", cited "+n.c+"×",n.x,n.y+n.r+16);}
   }
  });
 }
 function loopNetwork(){stepNetwork();drawNetwork();VIZ.raf=requestAnimationFrame(loopNetwork);}
 
-/* ---------------- research DNA ---------------- */
+/* ---------------- topics over the years ---------------- */
 function drawDNA(){
  const cv=$('viz'), box=cv.parentElement, W=box.clientWidth, H=box.clientHeight;
  const x=hidpi(cv,W,H);
@@ -269,13 +293,13 @@ function drawDNA(){
  const strands=Object.keys(TOPICS).filter(t=>PUBS.some(p=>p.t.includes(t)));
  const years=[...new Set(PUBS.map(p=>p.y))].sort((a,b)=>a-b);
  const y0=years[0], y1=years[years.length-1];
- const pad={l:152,r:30,t:22,b:28}, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+ const pad={l:W<520?20:216,r:30,t:22,b:28}, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
  const lane=ih/strands.length;
  const px=y=>pad.l+iw*(y-y0)/Math.max(1,(y1-y0));
  // axis
  x.strokeStyle="#eef0f4";x.lineWidth=1;
  years.forEach(y=>{if((y-y0)%2)return;x.beginPath();x.moveTo(px(y),pad.t-6);x.lineTo(px(y),H-pad.b+4);x.stroke();});
- x.fillStyle=GRAY;x.font="9.5px Roboto,sans-serif";x.textAlign="center";
+ x.fillStyle=GRAY;x.font="12px "+SANS;x.textAlign="center";
  years.forEach(y=>{if((y-y0)%2)return;x.fillText(y,px(y),H-pad.b+16);});
  // strands
  strands.forEach((t,i)=>{
@@ -287,9 +311,9 @@ function drawDNA(){
   if(ps.length){x.beginPath();x.moveTo(px(ps[0].y),cy);x.lineTo(px(ps[ps.length-1].y),cy);x.stroke();}
   x.globalAlpha=1;
   // label
-  x.fillStyle=NAVY;x.font="600 10.5px Roboto,sans-serif";x.textAlign="right";x.textBaseline="middle";
-  x.fillText(TOPICS[t],pad.l-12,cy);
-  x.fillStyle=GRAY;x.font="9px Roboto,sans-serif";x.fillText(ps.length+" papers",pad.l-12,cy+11);
+  const narrow=W<520;
+  x.fillStyle=NAVY;x.font="13px "+SANS;x.textAlign=narrow?"left":"right";x.textBaseline="middle";
+  x.fillText(TOPICS[t]+" ("+ps.length+")",narrow?8:pad.l-14,narrow?cy-lane*0.36:cy);
   // dots
   const maxc=Math.max(...PUBS.map(p=>p.c||0),1);
   ps.forEach(p=>{
@@ -297,7 +321,6 @@ function drawDNA(){
    const jitter=((p.id%3)-1)*3.4;
    x.beginPath();x.arc(px(p.y),cy+jitter,r,0,7);
    x.fillStyle=col;x.globalAlpha=VIZ.hover&&VIZ.hover.id===p.id?1:0.82;x.fill();
-   if(p.hl){x.strokeStyle=GOLD;x.lineWidth=1.6;x.globalAlpha=1;x.stroke();}
    x.globalAlpha=1;
    p._vx=px(p.y);p._vy=cy+jitter;p._vr=r;
   });
@@ -306,57 +329,41 @@ function drawDNA(){
  if(VIZ.hover&&VIZ.hover.t2){
   const p=VIZ.hover;
   const txt=p.t2.length>62?p.t2.slice(0,61)+'…':p.t2;
-  x.font="11px Roboto,sans-serif";
+  x.font="13px "+SANS;
   const w=Math.max(x.measureText(txt).width,x.measureText(p.j+", "+p.y).width)+18;
   let bx=Math.min(Math.max(p._vx-w/2,6),W-w-6), by=p._vy-46;
   if(by<4)by=p._vy+16;
-  x.fillStyle="rgba(0,16,46,.94)";x.beginPath();x.roundRect(bx,by,w,36,7);x.fill();
+  x.fillStyle="rgba(0,16,46,.94)";x.beginPath();x.rect(bx,by,w,40);x.fill();
   x.fillStyle="#fff";x.textAlign="left";x.textBaseline="top";x.fillText(txt,bx+9,by+7);
-  x.fillStyle="rgba(255,255,255,.72)";x.font="10px Roboto,sans-serif";
-  x.fillText(p.j+", "+p.y+((p.c!=null)?"  ·  "+p.c+" cites":""),bx+9,by+21);
+  x.fillStyle="rgba(255,255,255,.72)";x.font="12px "+SANS;
+  x.fillText(p.j+", "+p.y+((p.c!=null)?", cited "+p.c+"×":""),bx+9,by+21);
  }
 }
 
-/* ---------------- viz shell ---------------- */
+/* ---------------- window with the two pictures ---------------- */
+const legend=ts=>ts.map(t=>'<div class="legend"><span class="dot" style="background:'+COLORS[t]+'"></span>'+TOPICS[t]+'</div>').join('');
+function closeViz(){$('ovViz').classList.remove('on');if(VIZ.raf){cancelAnimationFrame(VIZ.raf);VIZ.raf=null;}}
+$('ovViz').addEventListener('click',e=>{if(e.target===$('ovViz'))closeViz();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeViz();});
 function openViz(mode){
- VIZ.mode=mode;VIZ.hover=null;
- $('ovViz').classList.add('on');
- $('vizTitle').textContent=mode==='network'?'Co-author network':'Research DNA';
- $('tabNet').classList.toggle('pri',mode==='network');
- $('tabDna').classList.toggle('pri',mode==='dna');
- if(VIZ.raf){cancelAnimationFrame(VIZ.raf);VIZ.raf=null;}
- setTimeout(()=>{
-  if(mode==='network'){
-   $('vizControls').innerHTML='<h4>Size nodes by</h4>'
-    +'<select id="szBy"><option value="papers">Number of papers</option><option value="cites">Total citations</option><option value="equal">Equal size</option></select>'
-    +'<h4 style="margin-top:11px">Minimum papers</h4>'
-    +'<select id="minP"><option value="2">2+ papers (recommended)</option><option value="1">All co-authors</option><option value="3">3+ papers</option><option value="5">5+ papers</option></select>';
-   $('szBy').value=VIZ.sizeBy;$('minP').value=VIZ.minPapers;
-   $('szBy').onchange=e=>{VIZ.sizeBy=e.target.value;sizeNodes();};
-   $('minP').onchange=e=>{VIZ.minPapers=+e.target.value;buildNetwork();};
-   buildNetwork();
-   const co=VIZ.nodes.length-1;
-   const tn=VIZ.nodes.slice(1).sort((x,y)=>y.n-x.n)[0];
-   const top=tn?(tn.label+' ('+tn.n+')'):'—';
-   $('vizStats').innerHTML='<div class="vstat"><span>Co-authors</span><b>'+co+'</b></div>'
-    +'<div class="vstat"><span>Papers</span><b>'+PUBS.length+'</b></div>'
-    +'<div class="vstat"><span>Most frequent</span><b>'+top+'</b></div>';
-   $('vizLegend').innerHTML=Object.keys(TOPICS).filter(t=>VIZ.nodes.some(n=>n.topic===t))
-    .map(t=>'<div class="legend"><span class="dot" style="background:'+COLORS[t]+'"></span>'+TOPICS[t]+'</div>').join('');
-   $('vizHint').textContent='Node size = number of joint papers. Colour = that collaborator’s main topic. Drag to rearrange, click to filter the publication list.';
-   loopNetwork();
-  } else {
-   $('vizControls').innerHTML='<h4>Reading this</h4><div style="color:var(--gray);line-height:1.5">Each ribbon is a research strand; each dot is a paper, sized by citations. Gold rings mark papers in flagship venues.</div>';
-   const strands=Object.keys(TOPICS).filter(t=>PUBS.some(p=>p.t.includes(t)));
-   const span=Math.min(...PUBS.map(p=>p.y))+'–'+Math.max(...PUBS.map(p=>p.y));
-   $('vizStats').innerHTML='<div class="vstat"><span>Strands</span><b>'+strands.length+'</b></div>'
-    +'<div class="vstat"><span>Span</span><b>'+span+'</b></div>'
-    +'<div class="vstat"><span>Papers</span><b>'+PUBS.length+'</b></div>';
-   $('vizLegend').innerHTML=strands.map(t=>'<div class="legend"><span class="dot" style="background:'+COLORS[t]+'"></span>'+TOPICS[t]+'</div>').join('');
-   $('vizHint').textContent='Hover a dot for the paper; click to open it in the publication list.';
-   drawDNA();
-  }
- },60);
+ closeViz();VIZ.mode=mode;VIZ.hover=null;$('ovViz').classList.add('on');
+ const net=mode==='network';
+ $('vizTitle').textContent=net?'Co-authors':'Topics over the years';
+ $('vizSwitch').textContent=net?'Topics over the years':'Map of co-authors';
+ $('vizSwitch').onclick=()=>openViz(net?'dna':'network');
+ $('vizHint').textContent=net?'A click on a person shows the papers we wrote together. The colour is the main topic of these papers.'
+  :'Each dot is a paper, larger if it is cited more. A click opens it in the list.';
+ if(net){
+  $('vizControls').innerHTML='<label>Size by <select id="szBy"><option value="papers">number of papers</option><option value="cites">citations</option></select></label>'
+   +'<label>Show people with <select id="minP"><option value="1">1 or more papers</option><option value="2">2 or more papers</option><option value="3">3 or more papers</option></select></label>';
+  $('szBy').value=VIZ.sizeBy;$('minP').value=VIZ.minPapers;
+  $('szBy').onchange=e=>{VIZ.sizeBy=e.target.value;sizeNodes();};
+  $('minP').onchange=e=>{VIZ.minPapers=+e.target.value;buildNetwork();};
+  buildNetwork();$('vizLegend').innerHTML=legend(Object.keys(TOPICS).filter(t=>VIZ.nodes.some(n=>n.topic===t)));
+  loopNetwork();
+ }else{
+  $('vizControls').innerHTML='';$('vizLegend').innerHTML='';drawDNA();
+ }
 }
 
 /* interaction */
@@ -381,18 +388,15 @@ function openViz(mode){
   const p=pos(e);
   if(VIZ.mode==='network'){
    VIZ.nodes.forEach((n,i)=>{if(i&&Math.hypot(n.x-p.x,n.y-p.y)<n.r+3){
-    S.cos.has(n.id)?S.cos.delete(n.id):S.cos.add(n.id);
-    document.querySelectorAll('#fCo .chip').forEach(b=>{const on=S.cos.has(b.textContent);b.classList.toggle('on',on);b.classList.toggle('co',on);});
-    render();toast(S.cos.has(n.id)?('Filtered to papers with '+n.label):'Filter removed');
+    closeViz();clearAll();S.co=n.id;$('fCo').value=n.id;render();go('research');$('papers').parentElement.querySelector('.controls').scrollIntoView();
    }});
-  } else if(VIZ.hover&&VIZ.hover.t2){closeOv('ovViz');openPaper(VIZ.hover.id);}
+  } else if(VIZ.hover&&VIZ.hover.t2){closeViz();openPaper(VIZ.hover.id);}
  });
  cv.addEventListener('mouseleave',()=>{if(VIZ.mode==='dna'&&VIZ.hover){VIZ.hover=null;drawDNA();}});
 })();
 
 /* ---------------- init ---------------- */
-render();
-function drawCharts(){try{drawYearChart();drawTopicChart();}catch(e){}}
-drawCharts();
+render();fromHash();
+document.fonts.ready.then(drawYearChart);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
- drawCharts();if($('ovViz').classList.contains('on')&&VIZ.mode==='dna')drawDNA();},180);});
+ drawYearChart();if($('ovViz').classList.contains('on')&&VIZ.mode==='dna')drawDNA();},180);});

@@ -21,13 +21,15 @@ You can also trigger it by hand: repo → **Actions** → *Update citations from
 |---|---|
 | `index.html` | The built site. **Generated — don't edit by hand.** |
 | `publications.json` | Source of truth: one entry per paper. Edit this to add a publication. |
+| `activities.md` | Talks, interviews, events and milestones: one row each. Makes the news and the lists on the Vita tab. Edit this to add news. |
+| `texts.md` | The longer texts: introduction, Japan tab, teaching. Edit this to change the wording. |
 | `meta.json` | When citations were last refreshed. Written by the fetch script. |
 | `build.py` | Builds `index.html` from the data + template. |
 | `template.html` | Page structure. |
 | `style.css` | All styling. |
-| `app.js` | Filtering, charts, co-author network, research DNA. |
+| `app.js` | Search and filters, citations (APA, BibTeX), related papers, links to a single paper, chart, map of co-authors, topics over the years. |
 | `fetch_openalex.py` | Pulls fresh citation data from OpenAlex. |
-| `CV_Vranka.pdf` | Shown in the CV modal and offered for download. |
+| `CV_Vranka.pdf` | Linked from Home and Vita. |
 
 ## Adding a publication
 
@@ -54,7 +56,8 @@ You can also trigger it by hand: repo → **Actions** → *Update citations from
 
 ## Editing text (bio, news, talks, CV entries)
 
-All prose lives near the top of `build.py` as plain Python lists.
+The longer texts are in `texts.md`, news and talks in `activities.md`, positions, grants and
+awards near the top of `build.py`. In all three a link is written `[words](address)`.
 Change it there, run `python build.py`, commit.
 
 ## Running locally

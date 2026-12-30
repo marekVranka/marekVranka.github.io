@@ -1,1 +1,58 @@
-{"name":"Update citations from OpenAlex","on":{"schedule":[{"cron":"0 6 1 * *"}],"workflow_dispatch":{}},"permissions":{"contents":"write"},"jobs":{"update":{"runs-on":"ubuntu-latest","steps":[{"uses":"actions/checkout@v4"},{"uses":"actions/setup-python@v5","with":{"python-version":"3.11"}},{"name":"Fetch citations","run":"python fetch_openalex.py"},{"name":"Rebuild site","run":"python build.py"},{"name":"Commit changes","run":"git config user.name \"github-actions[bot]\"; git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"; if [ -n \"$(git status --porcelain)\" ]; then git add -A; git commit -m \"chore: refresh citations [skip ci]\"; git push; else echo \"No changes\"; fi"}]}}}
+name: Update citations from OpenAlex
+
+# Runs on the 1st of every month at 06:00 UTC, whenever one of the files the
+# page is built from is uploaded, and by hand from the Actions tab ("Run workflow").
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  push:
+    branches: [main]
+    paths:
+      - build.py
+      - template.html
+      - style.css
+      - app.js
+      - publications.json
+      - activities.md
+      - texts.md
+      - fetch_openalex.py
+  workflow_dispatch:
+
+# one run at a time, so two uploads in a row do not clash
+concurrency:
+  group: rebuild-site
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch latest citation data
+        run: python fetch_openalex.py
+
+      - name: Rebuild index.html
+        run: python build.py
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore: refresh citations from OpenAlex [skip ci]"
+            git push
+            echo "Pushed updated citation data."
+          else
+            echo "No changes."
+          fi
